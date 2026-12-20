@@ -35,7 +35,7 @@ Screenshot-e të vërteta të ritestimit ndaj app_fixed.py (:5001) dhe, për Int
 | R04_T1_idor_404 | B3 | T1 IDOR → 404 |
 | R03_T2_admin_403 | B4 | T2 admin si user → 403 |
 | R09_T4_forged_token_302 | B5 | T4 token i falsifikuar → 302 /login |
-| R05_xss_escaped_t6_t10 | B6 | T6/T10 XSS i escape-uar + CSP |
+| R05_xss_escaped_t6_t10 | B6 | T10 Reflected XSS i escape-uar + CSP |
 | R10_T7_qty_400 | B7 | T7 qty=-5 me CSRF → 400 |
 | R06_T9_sqli_invalid | B8 | T9 SQLi → Invalid login |
 | R07_N1_register_400 | B9 | N1 stored XSS register → 400 |
@@ -45,3 +45,5 @@ Screenshot-e të vërteta të ritestimit ndaj app_fixed.py (:5001) dhe, për Int
 | R13_comparer_success_vs_fail | B13 | Comparer: sukses vs dështim |
 
 Shënim: tokenat në screenshot janë vlera të përkohshme të serverit lokal të zhvillimit (llogari demo).
+
+Shënim: në screenshot-et tokenat e sesionit dhe CSRF janë maskuar me kuti të zeza.
