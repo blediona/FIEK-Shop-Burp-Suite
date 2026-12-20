@@ -1,0 +1,642 @@
+FIEK Shop – Raw HTTP PAS rregullimit (app_fixed.py)
+Gjeneruar: 2026-12-19 22:34:59  |  Target: http://127.0.0.1:5000
+Tokenat e sesionit dhe CSRF janë maskuar (4 karakteret e para + ****).
+
+==============================================================================
+[T1] IDOR – alice kërkon porosinë 1002 të bob-it
+==============================================================================
+--- KËRKESA ---
+GET /api/orders/1002 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=6B5W****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 404 NOT FOUND
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: application/json
+Content-Length: 22
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+{"error":"not found"}
+
+
+==============================================================================
+[T1b] Referenca për Comparer – bob kërkon porosinë e vet 1002
+==============================================================================
+--- KËRKESA ---
+GET /api/orders/1002 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=20cx****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: application/json
+Content-Length: 78
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+{"id":1002,"item":"Phone","owner":"bob","price":500.0,"qty":2,"total":1000.0}
+
+
+==============================================================================
+[T2] Funksion admin si user (alice)
+==============================================================================
+--- KËRKESA ---
+GET /admin/users HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=6B5W****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 403 FORBIDDEN
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 414
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop <small>(alice / user)</small></h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>403 Forbidden</p></body>
+
+==============================================================================
+[T3] Atributet e cookie-t te Set-Cookie pas login-it
+==============================================================================
+--- KËRKESA ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 32
+Connection: close
+
+username=alice&password=alice123
+--- PËRGJIGJA ---
+HTTP/1.1 302 FOUND
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 203
+Location: /profile
+Set-Cookie: session=qhSW****; Expires=Sat, 19 Dec 2026 22:05:01 GMT; Max-Age=1800; Secure; HttpOnly; Path=/; SameSite=Lax
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/profile">/profile</a>. If not, click the link.
+
+
+==============================================================================
+[T4] Token i falsifikuar 2:admin (MjphZG1pbg)
+==============================================================================
+--- KËRKESA ---
+GET /admin/users HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=MjphZG1pbg
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 302 FOUND
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 199
+Location: /login
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/login">/login</a>. If not, click the link.
+
+
+==============================================================================
+[T5] Cookie e vjetër e bob-it pas logout
+==============================================================================
+--- KËRKESA ---
+GET /profile HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=AYEH****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 302 FOUND
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 199
+Location: /login
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/login">/login</a>. If not, click the link.
+
+
+==============================================================================
+[T6] Mass assignment – role=admin te /register
+==============================================================================
+--- KËRKESA ---
+POST /register HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 48
+Connection: close
+
+username=mallory&password=Passw0rd%21&role=admin
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 430
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop </h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Registered with role=<b>user</b></p><a href='/login'>login</a></body>
+
+==============================================================================
+[T7] Sasi negative dhe çmim i ndryshuar te /cart
+==============================================================================
+--- KËRKESA ---
+POST /cart HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Cookie: session=6B5W****
+Content-Length: 83
+Connection: close
+
+item=Laptop&qty=-5&price=100&csrf_token=WxVf****
+--- PËRGJIGJA ---
+HTTP/1.1 400 BAD REQUEST
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 433
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop <small>(alice / user)</small></h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Invalid item or quantity (1-10).</p></body>
+
+==============================================================================
+[T8a] Kuponi – përdorimi i parë
+==============================================================================
+--- KËRKESA ---
+POST /coupon HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Cookie: session=6B5W****
+Content-Length: 83
+Connection: close
+
+code=WELCOME10&order_id=1001&csrf_token=WxVf****
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: application/json
+Content-Length: 96
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+{"code":"WELCOME10","new_total":810.0,"ok":true,"old_total":900.0,"order_id":1001,"percent":10}
+
+
+==============================================================================
+[T8b] Kuponi – përdorimi i dytë (e njëjta kërkesë)
+==============================================================================
+--- KËRKESA ---
+POST /coupon HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Cookie: session=6B5W****
+Content-Length: 83
+Connection: close
+
+code=WELCOME10&order_id=1001&csrf_token=WxVf****
+--- PËRGJIGJA ---
+HTTP/1.1 409 CONFLICT
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: application/json
+Content-Length: 43
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+{"error":"coupon already used","ok":false}
+
+
+==============================================================================
+[T9] SQL injection në login (admin'-- )
+==============================================================================
+--- KËRKESA ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 29
+Connection: close
+
+username=admin'--+&password=x
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 410
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop </h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Invalid login</p><a href='/login'>back</a></body>
+
+==============================================================================
+[T9b] Thonjëz e vetme – mesazhi i gabimit
+==============================================================================
+--- KËRKESA ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 21
+Connection: close
+
+username='&password=x
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 410
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop </h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Invalid login</p><a href='/login'>back</a></body>
+
+==============================================================================
+[T10] Reflected input me shënjues të padëmshëm
+==============================================================================
+--- KËRKESA ---
+GET /search?q=test123%3Cb%3E HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=6B5W****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 464
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop <small>(alice / user)</small></h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><h3>Search results for: test123&lt;b&gt;</h3><p>No products found.</p></body>
+
+==============================================================================
+[T11] Ngarkim skedari .php
+==============================================================================
+--- KËRKESA ---
+POST /upload HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: multipart/form-data; boundary=----BurpBoundary7MA4YWxk
+Cookie: session=6B5W****
+Content-Length: 311
+Connection: close
+
+------BurpBoundary7MA4YWxk
+Content-Disposition: form-data; name="csrf_token"
+
+WxVf****
+------BurpBoundary7MA4YWxk
+Content-Disposition: form-data; name="file"; filename="test.php"
+Content-Type: application/x-php
+
+<?php echo "test123"; ?>
+------BurpBoundary7MA4YWxk--
+
+--- PËRGJIGJA ---
+HTTP/1.1 400 BAD REQUEST
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 444
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop <small>(alice / user)</small></h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>File type not allowed (png, jpg, pdf only).</p></body>
+
+==============================================================================
+[T12] Header-at e sigurisë dhe CORS me Origin të huaj
+==============================================================================
+--- KËRKESA ---
+GET / HTTP/1.1
+Host: 127.0.0.1:5000
+Origin: https://evil.example
+Cookie: session=6B5W****
+Connection: close
+
+
+--- PËRGJIGJA ---
+HTTP/1.1 200 OK
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 1275
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop <small>(alice / user)</small></h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr>
+    <h3>Products</h3>
+    <ul><li>Laptop - 900</li><li>Phone - 500</li><li>Headphones - 80</li></ul>
+    
+    <form action="/cart" method="post">
+      <input type="hidden" name="csrf_token" value="WxVf****">
+      Item: <select name="item"><option>Laptop</option><option>Phone</option><option>Headphones</option></select>
+      Qty: <input name="qty" value="1" type="number" min="1" max="10">
+      <button>Add to cart & order</button>
+    </form>
+    <form action="/coupon" method="post">
+      <input type="hidden" name="csrf_token" value="WxVf****">
+      Order id: <input name="order_id">
+      Coupon: <input name="code" value="WELCOME10">
+      <button>Apply coupon</button>
+    </form>
+    
+    <form action="/search" method="get">
+  
+...[shkurtuar]...
+
+==============================================================================
+[N1] Stored XSS – username me HTML te /register
+==============================================================================
+--- KËRKESA ---
+POST /register HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 55
+Connection: close
+
+username=%3Cb%3Ex%3C%2Fb%3Etest123&password=Passw0rd%21
+--- PËRGJIGJA ---
+HTTP/1.1 400 BAD REQUEST
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 409
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop </h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Username must be 3-32 letters/digits.</p></body>
+
+==============================================================================
+[N3] Login i bob-it pas 5 përpjekjeve të gabuara
+==============================================================================
+--- KËRKESA ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 28
+Connection: close
+
+username=bob&password=bob123
+--- PËRGJIGJA ---
+HTTP/1.1 429 TOO MANY REQUESTS
+Server: FIEK-Shop 
+Date: Sat, 19 Dec 2026 21:35:02 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 414
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cache-Control: no-store
+Connection: close
+
+
+<!doctype html><title>FIEK Shop</title>
+<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
+<h2>FIEK Shop </h2>
+<p>
+<a href="/">Home</a> |
+<a href="/login">Login</a> |
+<a href="/register">Register</a> |
+<a href="/profile">Profile</a> |
+<a href="/upload">Upload</a> |
+<a href="/admin/users">Admin</a> |
+<a href="/logout">Logout</a>
+</p><hr><p>Too many failed attempts. Try again later.</p></body>
+
+==============================================================================
+[N4] Dy kyçje radhazi të alice-s – a ndryshon tokeni?
+==============================================================================
+--- PËRGJIGJA ---
+Token 1: Q-pm****
+Token 2: nF0Q****
+I njëjtë: False
+
+
