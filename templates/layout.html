@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIEK Shop</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="icon" href="/static/img/icon.png">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-main">
+    <a class="logo" href="/">FIEK<span>Shop</span></a>
+    <form class="search" action="/search" method="get" role="search">
+      <input name="q" aria-label="Search" placeholder="Search for laptops, phones, headphones"><button>Search</button>
+    </form>
+    <nav class="account" aria-label="Account">
+      {% if u %}<small class="who">({{u.username}} / {{u.role}})</small>{% endif %}
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+      <a href="/profile">Profile</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </div>
+  <nav class="cats" aria-label="Main"><div class="wrap">
+    <a href="/">Home</a>
+    <a href="/#laptop">Laptop</a>
+    <a href="/#phone">Phone</a>
+    <a href="/#headphones">Headphones</a>
+    <a class="push" href="/upload">Upload</a>
+    <a href="/admin/users">Admin</a>
+  </div></nav>
+</header>
+<main class="wrap">
+{% block body %}{% endblock %}
+</main>
+<footer><div class="wrap">
+  <a class="logo" href="/">FIEK<span>Shop</span></a>
+  <p>Student project for Siguria në Internet, FIEK, University of Prishtina. The shop and its products are fictional and run only on 127.0.0.1.</p>
+</div></footer>
+</body>
+</html>

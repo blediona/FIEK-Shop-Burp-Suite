@@ -45,5 +45,11 @@ Më poshtë janë prompt-et kryesore, në rendin e punës.
 9. "Shkruaj teste pytest që provojnë çdo dobësi te app.py dhe mungesën e saj te
    app_fixed.py, dhe një skript që gjeneron shtojcën raw HTTP me tokenat e maskuar."
 
+## Faza 3 – Pamja (`templates/`, `static/`)
+
+10. "Rregulloje pamjen e aplikacionit që të duket si një dyqan i vërtetë elektronike,
+    me foto reale, përshkrime dhe të dhëna për produktet, duke u bazuar në UI-në e një
+    dyqani ekzistues. Mos ndrysho asgjë në logjikë."
+
 > Shënim: kodi i gjeneruar nga AI u kontrollua manualisht dhe çdo dobësi u konfirmua
 > me Burp Suite; testet automatike janë kontroll shtesë, jo zëvendësim i Burp-it.

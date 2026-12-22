@@ -112,20 +112,16 @@ def headers(resp):
     return resp
 
 
-BASE = """
-<!doctype html><title>FIEK Shop</title>
-<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
-<h2>FIEK Shop {% if u %}<small>({{u.username}} / {{u.role}})</small>{% endif %}</h2>
-<p>
-<a href="/">Home</a> |
-<a href="/login">Login</a> |
-<a href="/register">Register</a> |
-<a href="/profile">Profile</a> |
-<a href="/upload">Upload</a> |
-<a href="/admin/users">Admin</a> |
-<a href="/logout">Logout</a>
-</p><hr>{{ body|safe }}</body>
-"""
+# Pamja (HTML/CSS/foto) eshte ne templates/ dhe static/.
+BASE = """{% extends "layout.html" %}{% block body %}{{ body|safe }}{% endblock %}"""
+
+# Foto sipas artikullit, vetem per pamje.
+PHOTOS = {"Laptop": "laptop", "Phone": "phone", "Headphones": "head"}
+
+
+def photo(item):
+    name = PHOTOS.get(item)
+    return '<img src="/static/img/%s-1.webp" alt="" width="1200" height="900">' % name if name else ""
 
 
 def page(body, u=None):
@@ -137,24 +133,30 @@ def page(body, u=None):
 def home():
     u = current_user()
     # EXTRA N2: format-et POST nuk kane CSRF token.
-    return page("""
-    <h3>Products</h3>
-    <ul><li>Laptop - 900</li><li>Phone - 500</li><li>Headphones - 80</li></ul>
-    <form action="/cart" method="post">
-      Item: <input name="item" value="Laptop">
-      Qty: <input name="qty" value="1">
-      Price: <input name="price" value="900">
+    return page(render_template_string("""
+    {% macro buy(p) %}<form class="buy" action="/cart" method="post">
+      <input type="hidden" name="item" value="{{p.item}}">
+      <label>Qty <input name="qty" value="1" inputmode="numeric"></label>
+      <input type="hidden" name="price" value="{{p.price}}">
       <button>Add to cart & order</button>
-    </form>
-    <form action="/coupon" method="post">
-      Order id: <input name="order_id" value="1001">
-      Coupon: <input name="code" value="WELCOME10">
+    </form>{% endmacro %}
+    {% include "home.html" %}
+    <div class="tools">
+    <div class="panel"><h3>Quick order</h3>
+    <form class="row" action="/cart" method="post">
+      <label>Item <input name="item" value="Laptop"></label>
+      <label>Qty <input name="qty" value="1"></label>
+      <label>Price <input name="price" value="900"></label>
+      <button>Add to cart & order</button>
+    </form></div>
+    <div class="panel"><h3>Have a coupon?</h3>
+    <form class="row" action="/coupon" method="post">
+      <label>Order id <input name="order_id" value="1001"></label>
+      <label>Coupon <input name="code" value="WELCOME10"></label>
       <button>Apply coupon</button>
-    </form>
-    <form action="/search" method="get">
-      Search: <input name="q"><button>Search</button>
-    </form>
-    """, u)
+    </form></div>
+    </div>
+    """), u)
 
 
 # VULN V9: SQL injection ne fushen username (konkatenim stringu).
@@ -176,14 +178,15 @@ def login():
             # VULN V3: cookie pa atributet HttpOnly, Secure, SameSite.
             resp.set_cookie("session", make_token(row["id"], row["role"]))
             return resp
-        return page("<p>Invalid login</p><a href='/login'>back</a>")
+        return page("<div class='panel msg'><p>Invalid login</p><a href='/login'>back</a></div>")
     return page("""
+    <div class="auth"><div class="side"><img src="/static/img/laptop-1.webp" alt="" width="1200" height="900"></div><div class="box">
     <h3>Login</h3>
     <form method="post">
-      Username: <input name="username"><br><br>
-      Password: <input name="password" type="password"><br><br>
+      <label>Username <input name="username"></label>
+      <label>Password <input name="password" type="password"></label>
       <button>Login</button>
-    </form>""")
+    </form></div></div>""")
 
 
 # VULN V6: register kopjon cdo fushe te derguar, perfshire "role".
@@ -196,15 +199,16 @@ def register():
             "INSERT INTO users(username,password,role,email) VALUES(?,?,?,?)",
             (data.get("username"), data.get("password"), role, data.get("email", "")))
         db().commit()
-        return page("<p>Registered with role=<b>%s</b></p><a href='/login'>login</a>" % role)
+        return page("<div class='panel msg'><p>Registered with role=<b>%s</b></p><a class='btn' href='/login'>login</a></div>" % role)
     return page("""
+    <div class="auth"><div class="side"><img src="/static/img/head-1.webp" alt="" width="1200" height="900"></div><div class="box">
     <h3>Register</h3>
     <form method="post">
-      Username: <input name="username"><br><br>
-      Password: <input name="password"><br><br>
-      Email: <input name="email"><br><br>
+      <label>Username <input name="username"></label>
+      <label>Password <input name="password"></label>
+      <label>Email <input name="email"></label>
       <button>Register</button>
-    </form>""")
+    </form></div></div>""")
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -219,13 +223,13 @@ def profile():
         db().commit()
         return redirect("/profile")
     orders = db().execute("SELECT id FROM orders WHERE owner=?", (u["username"],)).fetchall()
-    links = " | ".join('<a href="/orders/%s">Order %s</a> (<a href="/api/orders/%s">API</a>)'
-                       % (o["id"], o["id"], o["id"]) for o in orders) or "No orders yet."
+    links = "".join('<li><a href="/orders/%s">Order %s</a> <a class="btn quiet" href="/api/orders/%s">API</a></li>'
+                       % (o["id"], o["id"], o["id"]) for o in orders) or "<li>No orders yet.</li>"
     return page("""
-    <h3>Your profile</h3>
-    <p>id=%s username=%s role=%s email=%s</p>
+    <div class="page"><h3>Your profile</h3>
+    <p class="facts">id=%s username=%s role=%s email=%s</p>
     <h4>Your orders</h4>
-    <p>%s</p>
+    <ul class="orders">%s</ul></div>
     """ % (u["id"], u["username"], u["role"], u["email"], links), u)
 
 
@@ -237,9 +241,9 @@ def order_html(oid):
         return redirect("/login")
     o = db().execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
     if not o:
-        return page("<p>Not found</p>", u), 404
-    return page("<h3>Order %s</h3><p>owner=%s item=%s qty=%s total=%s</p>"
-                % (o["id"], o["owner"], o["item"], o["qty"], o["total"]), u)
+        return page("<div class='panel msg'><p>Not found</p></div>", u), 404
+    return page("<div class='page'><h3>Order %s</h3><div class='order'>%s<p class='facts'>owner=%s item=%s qty=%s total=%s</p></div></div>"
+                % (o["id"], photo(o["item"]), o["owner"], o["item"], o["qty"], o["total"]), u)
 
 
 # VULN V1: e njejta, si API JSON.
@@ -262,10 +266,10 @@ def admin_users():
     if not u:
         return redirect("/login")
     rows = db().execute("SELECT id,username,role,email FROM users").fetchall()
-    html = "<h3>Admin: all users</h3><table border=1><tr><th>id<th>user<th>role<th>email</tr>"
+    html = "<div class='page'><h3>Admin: all users</h3><div class='tablebox'><table><tr><th>id<th>user<th>role<th>email</tr>"
     for r in rows:
         html += "<tr><td>%s<td>%s<td>%s<td>%s</tr>" % (r["id"], r["username"], r["role"], r["email"])
-    return page(html + "</table>", u)
+    return page(html + "</table></div></div>", u)
 
 
 # VULN V7: sasia dhe cmimi vijne nga klienti dhe i besohen;
@@ -282,8 +286,8 @@ def cart():
     cur = db().execute("INSERT INTO orders(owner,item,qty,price,total) VALUES(?,?,?,?,?)",
                        (u["username"], item, qty, price, total))
     db().commit()
-    return page("<p>Order placed: %s x%s = <b>%s</b></p><p>Order id: %s</p>"
-                % (item, qty, total, cur.lastrowid), u)
+    return page("<div class='panel msg'>%s<p>Order placed: %s x%s = <b>%s</b></p><p>Order id: %s</p></div>"
+                % (photo(item), item, qty, total, cur.lastrowid), u)
 
 
 # VULN V8: kuponi aplikohet pa kufi mbi te njejten porosi (s'ka single-use);
@@ -310,7 +314,7 @@ def coupon():
 def search():
     u = current_user()
     q = request.args.get("q", "")
-    return page("<h3>Search results for: %s</h3><p>No products found.</p>" % q, u)
+    return page("<div class='page'><h3>Search results for: %s</h3><p>No products found.</p></div>" % q, u)
 
 
 # VULN V11: pranohet cdo tip skedari dhe sherbehet nga i njejti origin
@@ -324,10 +328,10 @@ def upload():
             # basename vetem qe lab-i te mos shkruaje jashte dosjes uploads/
             name = os.path.basename(f.filename)
             f.save(os.path.join(UPLOAD_DIR, name))
-            return page("<p>Uploaded: <a href='/uploads/%s'>%s</a> (type not checked)</p>"
+            return page("<div class='panel msg'><p>Uploaded: <a href='/uploads/%s'>%s</a> (type not checked)</p></div>"
                         % (name, name), u)
-    return page('<form method="post" enctype="multipart/form-data">'
-                '<input type="file" name="file"><button>Upload</button></form>', u)
+    return page('<div class="page"><h3>Upload a file</h3><form class="drop" method="post" enctype="multipart/form-data">'
+                '<input type="file" name="file"><button>Upload</button></form></div>', u)
 
 
 @app.route("/uploads/<path:name>")

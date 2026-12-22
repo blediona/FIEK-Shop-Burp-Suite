@@ -17,14 +17,15 @@ shkruar para testimit, prompt-et, testet e regresionit dhe dëshmitë raw HTTP.
 |---|---|
 | `app.py` | Versioni **i cenueshëm** (12 dobësi të planifikuara V1–V12 + gjetjet shtesë N1–N5) |
 | `app_fixed.py` | Versioni **i rregulluar** – të njëjtat rrugë, llogari dhe porosi, për ritestim në Repeater |
+| `templates/`, `static/` | Pamja e dyqanit (HTML, CSS, fonti dhe fotot e gjeneruara në 3D), e përbashkët për të dy versionet |
 | `docs/VULNERABILITIES.md` | Lista e 12 cenueshmërive, e shkruar **para** testimit, me statusin pas Burp-it |
 | `docs/GJETJE_SHTESE.md` | Gjetjet që **nuk** ishin në listë (raportohen veçmas, sipas kërkesës) |
 | `docs/RITESTIMI.md` | Tabela para/pas për çdo rregullim, me mekanizmin që e ndal sulmin |
 | `docs/Burp_Guida_Hapat.md` | Udhëzuesi hap pas hapi për screenshot-et në Burp (zinxhirët e moduleve) |
 | `docs/PROMPTS.md` | Prompt-et e përdorura për ndërtimin dhe rregullimin me AI |
-| `tests/` | 32 teste automatike të regresionit me pytest për versionin fillestar dhe versionin e rregulluar |
-| `evidence/` | Kërkesat dhe përgjigjet raw HTTP para dhe pas rregullimit |
-| `evidence/screenshots/` | 27 screenshot-e nga Burp Suite që dokumentojnë testimin dhe ritestimin |
+| `tests/` | Teste automatike (pytest): çdo dobësi ekziston te `app.py` dhe mungon te `app_fixed.py` |
+| `tools/capture_raw_http.py` | Riprodhon kërkesat sulmuese dhe shkruan shtojcën raw HTTP |
+| `evidence/` | `raw_http_para.txt` dhe `raw_http_pas.txt` (tokenat të maskuar) |
 
 ## Nisja
 
@@ -37,10 +38,8 @@ python3 app.py          # versioni i cenueshëm  -> http://127.0.0.1:5000
 python3 app_fixed.py    # versioni i rregulluar -> http://127.0.0.1:5000
 ```
 
-Të dy versionet përdorin portin 5000 si parazgjedhje.
-Gjatë dokumentimit vizual të ritestimit, versioni fillestar
-është përdorur në portin 5000 dhe versioni i rregulluar
-në portin 5001. Çdo nisje e rikrijon bazën e të dhënave.
+Të dy përdorin portin 5000, prandaj kërkesat e ruajtura në Burp Repeater ridërgohen
+pa ndryshim te versioni i rregulluar. Çdo nisje e rikrijon bazën e të dhënave.
 
 Nëse shfletuesi i Burp-it nuk e ruan cookie-n `Secure` mbi `http://127.0.0.1`,
 nise versionin e rregulluar me `FIEK_COOKIE_SECURE=0 python3 app_fixed.py`
@@ -64,47 +63,10 @@ Kyçja → profili → shikimi i porosisë → porosi e re (`/cart`) → aplikim
 
 ## Verifikimi
 
-Projekti përmban 32 teste automatike të regresionit,
-të realizuara me pytest, prej të cilave 16 i përkasin
-versionit fillestar dhe 16 versionit të rregulluar.
-
-Për ekzekutimin e testeve automatike:
-
 ```bash
-python3 -m pytest -v
+python3 -m pytest -v                 # 32 teste: 16 "para" + 16 "pas"
+python3 tools/capture_raw_http.py    # rigjeneron evidence/*.txt
 ```
-
-Dëshmitë e testimit manual me Burp Suite gjenden në:
-
-- `evidence/raw_http_para.txt` – Trafiku HTTP para rregullimit.
-- `evidence/raw_http_pas.txt` – Trafiku HTTP pas rregullimit.
-- `evidence/screenshots/` – Dëshmitë vizuale të testimit dhe ritestimit.
-- `docs/RITESTIMI.md` – Krahasimi i rezultateve para dhe pas rregullimit.
-
-Gjetja N5 është identifikuar përmes rishikimit të kodit burimor.
-
-## Modulet e përdorura të Burp Suite
-
-| Moduli | Qëllimi |
-|---|---|
-| Target | Përcaktimi i scope-it dhe hartimi i aplikacionit |
-| Proxy | Kapja dhe analizimi i trafikut HTTP |
-| Repeater | Testimi manual dhe verifikimi i rregullimeve |
-| Decoder | Analizimi i të dhënave të koduara |
-| Comparer | Krahasimi i kërkesave dhe përgjigjeve HTTP |
-| Intruder | Testimi i kontrolluar i autentikimit |
-| Sequencer | Analizimi i rastësisë së tokenave të sesionit |
-
-## Metodologjia
-
-Testimi është realizuar në një ambient lokal të kontrolluar,
-sipas kërkesave të Opsionit A të projektit.
-
-- 12 cenueshmëri të planifikuara në 6 kategori.
-- 5 gjetje shtesë të dokumentuara veçmas.
-- Klasifikimi sipas OWASP Top 10:2021 dhe OWASP WSTG.
-- Vlerësimi i rrezikut sipas CVSS v3.1.
-- Implementimi i rregullimeve dhe dokumentimi i ritestimit.
 
 ## Përmbledhje e rezultateve
 

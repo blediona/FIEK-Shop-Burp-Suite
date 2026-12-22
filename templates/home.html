@@ -1,0 +1,63 @@
+{# Vitrina e produkteve: vetem pamje. Format-et e porosise vijne nga app.py / app_fixed.py (makroja "buy"). #}
+{% set products = [
+  {"item": "Laptop", "id": "laptop", "img": "laptop", "name": "FIEK Book 14", "price": 900,
+   "short": "14-inch aluminium laptop for lectures, code and long study days.",
+   "tags": ["14.2\" 2.8K display", "16 GB RAM", "512 GB SSD"],
+   "text": "A full aluminium body, a bright 120 Hz display and a backlit keyboard with deep, quiet keys. It runs an IDE, a virtual machine and twenty browser tabs together, and the battery lasts a full day on campus.",
+   "views": ["Open, front view", "Lid and ports", "Backlit keyboard"],
+   "specs": [("Display", "14.2\" IPS, 2880 × 1800, 120 Hz"), ("Processor", "8-core, up to 4.7 GHz"), ("Memory", "16 GB LPDDR5"), ("Storage", "512 GB NVMe SSD"), ("Battery", "70 Wh, up to 14 hours"), ("Ports", "3 × USB-C, HDMI, 3.5 mm audio"), ("Weight", "1.45 kg"), ("Colour", "Space grey")]},
+  {"item": "Phone", "id": "phone", "img": "phone", "name": "FIEK One", "price": 500,
+   "short": "6.5-inch OLED phone with a triple camera and two-day battery.",
+   "tags": ["6.5\" OLED, 120 Hz", "50 MP triple camera", "256 GB"],
+   "text": "An edge-to-edge OLED screen in a slim metal frame, with a satin glass back that does not hold fingerprints. The three cameras cover wide, ultra-wide and 3× zoom, so one phone is enough for notes on the board and photos at night.",
+   "views": ["Front and back", "Satin glass back", "Frame and buttons"],
+   "specs": [("Display", "6.5\" OLED, 2400 × 1080, 120 Hz"), ("Camera", "50 MP wide, 12 MP ultra-wide, 10 MP 3× zoom"), ("Memory", "8 GB RAM"), ("Storage", "256 GB"), ("Battery", "5000 mAh, 45 W charging"), ("Connectivity", "5G, Wi-Fi 6E, NFC, dual SIM"), ("Protection", "IP68 water and dust"), ("Colour", "Midnight blue")]},
+  {"item": "Headphones", "id": "headphones", "img": "head", "name": "FIEK Studio", "price": 80,
+   "short": "Wireless over-ear headphones with active noise cancelling.",
+   "tags": ["Noise cancelling", "40 h battery", "Bluetooth 5.3"],
+   "text": "Soft memory-foam cushions and a padded headband keep them comfortable through a whole library session. Noise cancelling removes the bus and the corridor, and ten minutes of charging gives five more hours of music.",
+   "views": ["Front view", "Ear cup", "Cushions and hinge"],
+   "specs": [("Drivers", "40 mm dynamic"), ("Noise cancelling", "Active, with ambient mode"), ("Battery", "40 h, or 30 h with ANC"), ("Connection", "Bluetooth 5.3, 3.5 mm cable"), ("Microphones", "4, with voice pickup"), ("Charging", "USB-C, 10 min for 5 h"), ("Weight", "255 g"), ("Colour", "Black and copper")]}
+] %}
+<section class="hero">
+  <div>
+    <h1>The laptop for every semester</h1>
+    <p>FIEK Book 14 has an aluminium body, a 120 Hz display and a battery that outlasts your timetable.</p>
+    <div class="hero-buy"><a class="btn" href="#laptop">See the laptop</a><b class="price">900 €</b></div>
+  </div>
+  <img src="/static/img/laptop-1.webp" width="1200" height="900" alt="FIEK Book 14 laptop, open">
+</section>
+
+<h2>Products</h2>
+<div class="grid">
+{% for p in products %}
+  <article class="card">
+    <a class="shot" href="#{{p.id}}"><img src="/static/img/{{p.img}}-1.webp" width="1200" height="900" alt="{{p.name}} {{p.item|lower}}"></a>
+    <div class="card-body">
+      <span class="kind">{{p.item}}</span>
+      <h3><a href="#{{p.id}}">{{p.name}}</a></h3>
+      <p>{{p.short}}</p>
+      <ul class="tags">{% for t in p.tags %}<li>{{t}}</li>{% endfor %}</ul>
+      <b class="price">{{p.price}} €</b>
+      {{ buy(p) }}
+    </div>
+  </article>
+{% endfor %}
+</div>
+
+{% for p in products %}
+<section class="detail" id="{{p.id}}">
+  <div class="gallery">
+    {% for v in p.views %}<input type="radio" name="view-{{p.id}}" id="{{p.id}}-{{loop.index}}"{% if loop.first %} checked{% endif %} aria-label="{{v}}">{% endfor %}
+    <div class="stage">{% for v in p.views %}<img src="/static/img/{{p.img}}-{{loop.index}}.webp" width="1200" height="900" alt="{{p.name}}: {{v}}"{% if not loop.first %} loading="lazy"{% endif %}>{% endfor %}</div>
+    <div class="thumbs">{% for v in p.views %}<label for="{{p.id}}-{{loop.index}}"><img src="/static/img/{{p.img}}-{{loop.index}}.webp" width="1200" height="900" alt="" loading="lazy">{{v}}</label>{% endfor %}</div>
+  </div>
+  <div class="info">
+    <span class="kind">{{p.item}}</span>
+    <h2>{{p.name}}</h2>
+    <p>{{p.text}}</p>
+    <div class="buyline"><b class="price">{{p.price}} €</b>{{ buy(p) }}</div>
+    <dl class="specs">{% for k, v in p.specs %}<div><dt>{{k}}</dt><dd>{{v}}</dd></div>{% endfor %}</dl>
+  </div>
+</section>
+{% endfor %}

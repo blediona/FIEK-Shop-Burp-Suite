@@ -172,36 +172,32 @@ def security_headers(resp):
 # FIX V12: gabime gjenerike, pa query, pa stack trace
 @app.errorhandler(500)
 def server_error(e):
-    return page("<p>Something went wrong. Please try again later.</p>"), 500
+    return page("<div class='panel msg'><p>Something went wrong. Please try again later.</p></div>"), 500
 
 
 @app.errorhandler(403)
 def forbidden(e):
     if request.path.startswith("/api/") or request.path == "/coupon":
         return jsonify(error="forbidden"), 403
-    return page("<p>403 Forbidden</p>", current_user()), 403
+    return page("<div class='panel msg'><p>403 Forbidden</p></div>", current_user()), 403
 
 
 @app.errorhandler(413)
 def too_large(e):
-    return page("<p>File too large (max 1 MB)</p>", current_user()), 413
+    return page("<div class='panel msg'><p>File too large (max 1 MB)</p></div>", current_user()), 413
 
 
 # FIX V10/N1: Jinja auto-escaping; vlerat kalojne si variabla, jo me "%"
-BASE = """
-<!doctype html><title>FIEK Shop</title>
-<body style="font-family:sans-serif;max-width:720px;margin:2em auto">
-<h2>FIEK Shop {% if u %}<small>({{u.username}} / {{u.role}})</small>{% endif %}</h2>
-<p>
-<a href="/">Home</a> |
-<a href="/login">Login</a> |
-<a href="/register">Register</a> |
-<a href="/profile">Profile</a> |
-<a href="/upload">Upload</a> |
-<a href="/admin/users">Admin</a> |
-<a href="/logout">Logout</a>
-</p><hr>{{ body }}</body>
-"""
+# Pamja (HTML/CSS/foto) eshte ne templates/ dhe static/.
+BASE = """{% extends "layout.html" %}{% block body %}{{ body }}{% endblock %}"""
+
+# Foto sipas artikullit, vetem per pamje.
+PHOTOS = {"Laptop": "laptop", "Phone": "phone", "Headphones": "head"}
+
+
+def photo(item):
+    name = PHOTOS.get(item)
+    return '<img src="/static/img/%s-1.webp" alt="" width="1200" height="900">' % name if name else ""
 
 
 def page(body, u=None, **ctx):
@@ -215,25 +211,29 @@ def page(body, u=None, **ctx):
 def home():
     u = current_user()
     return page("""
-    <h3>Products</h3>
-    <ul>{% for name, p in catalog.items() %}<li>{{name}} - {{p|int}}</li>{% endfor %}</ul>
-    {% if u %}
-    <form action="/cart" method="post">
+    {% macro buy(p) %}{% if u %}<form class="buy" action="/cart" method="post">
       <input type="hidden" name="csrf_token" value="{{u.csrf}}">
-      Item: <select name="item">{% for name in catalog %}<option>{{name}}</option>{% endfor %}</select>
-      Qty: <input name="qty" value="1" type="number" min="1" max="{{max_qty}}">
+      <input type="hidden" name="item" value="{{p.item}}">
+      <label>Qty <input name="qty" value="1" type="number" min="1" max="{{max_qty}}"></label>
       <button>Add to cart & order</button>
-    </form>
-    <form action="/coupon" method="post">
+    </form>{% else %}<div class="buy"><a class="btn" href="/login">Log in to order</a></div>{% endif %}{% endmacro %}
+    {% include "home.html" %}
+    {% if u %}<div class="tools">
+    <div class="panel"><h3>Quick order</h3>
+    <form class="row" action="/cart" method="post">
       <input type="hidden" name="csrf_token" value="{{u.csrf}}">
-      Order id: <input name="order_id">
-      Coupon: <input name="code" value="WELCOME10">
+      <label>Item <select name="item">{% for name in catalog %}<option>{{name}}</option>{% endfor %}</select></label>
+      <label>Qty <input name="qty" value="1" type="number" min="1" max="{{max_qty}}"></label>
+      <button>Add to cart & order</button>
+    </form></div>
+    <div class="panel"><h3>Have a coupon?</h3>
+    <form class="row" action="/coupon" method="post">
+      <input type="hidden" name="csrf_token" value="{{u.csrf}}">
+      <label>Order id <input name="order_id"></label>
+      <label>Coupon <input name="code" value="WELCOME10"></label>
       <button>Apply coupon</button>
-    </form>
-    {% else %}<p><a href="/login">Log in</a> to order.</p>{% endif %}
-    <form action="/search" method="get">
-      Search: <input name="q"><button>Search</button>
-    </form>
+    </form></div>
+    </div>{% endif %}
     """, u, catalog=CATALOG, max_qty=MAX_QTY)
 
 
@@ -247,7 +247,7 @@ def login():
         key = (request.remote_addr, user.lower())
         count, locked_until = _failed_logins.get(key, (0, 0))
         if locked_until > time.time():
-            return page("<p>Too many failed attempts. Try again later.</p>"), 429
+            return page("<div class='panel msg'><p>Too many failed attempts. Try again later.</p></div>"), 429
         row = db().execute("SELECT * FROM users WHERE username=?", (user,)).fetchone()
         if row and check_password_hash(row["password_hash"], pw):
             _failed_logins.pop(key, None)
@@ -261,14 +261,15 @@ def login():
         count += 1
         _failed_logins[key] = (count, time.time() + LOGIN_LOCK_SECONDS if count >= LOGIN_MAX_FAILS else 0)
         # mesazh i njejte per username/fjalekalim te gabuar (pa enumerim)
-        return page("<p>Invalid login</p><a href='/login'>back</a>")
+        return page("<div class='panel msg'><p>Invalid login</p><a href='/login'>back</a></div>")
     return page("""
+    <div class="auth"><div class="side"><img src="/static/img/laptop-1.webp" alt="" width="1200" height="900"></div><div class="box">
     <h3>Login</h3>
     <form method="post">
-      Username: <input name="username"><br><br>
-      Password: <input name="password" type="password"><br><br>
+      <label>Username <input name="username"></label>
+      <label>Password <input name="password" type="password"></label>
       <button>Login</button>
-    </form>""")
+    </form></div></div>""")
 
 
 # FIX V6: vetem fushat e lejuara; roli caktohet nga serveri ("user")
@@ -279,24 +280,25 @@ def register():
         password = request.form.get("password", "")
         email = request.form.get("email", "").strip()
         if not (3 <= len(username) <= 32) or not username.isalnum():
-            return page("<p>Username must be 3-32 letters/digits.</p>"), 400
+            return page("<div class='panel msg'><p>Username must be 3-32 letters/digits.</p></div>"), 400
         if len(password) < 8:
-            return page("<p>Password must have at least 8 characters.</p>"), 400
+            return page("<div class='panel msg'><p>Password must have at least 8 characters.</p></div>"), 400
         try:
             db().execute("INSERT INTO users(username,password_hash,role,email) VALUES(?,?,'user',?)",
                          (username, generate_password_hash(password), email))
             db().commit()
         except sqlite3.IntegrityError:
-            return page("<p>Username already taken.</p>"), 409
-        return page("<p>Registered with role=<b>user</b></p><a href='/login'>login</a>")
+            return page("<div class='panel msg'><p>Username already taken.</p></div>"), 409
+        return page("<div class='panel msg'><p>Registered with role=<b>user</b></p><a class='btn' href='/login'>login</a></div>")
     return page("""
+    <div class="auth"><div class="side"><img src="/static/img/head-1.webp" alt="" width="1200" height="900"></div><div class="box">
     <h3>Register</h3>
     <form method="post">
-      Username: <input name="username"><br><br>
-      Password: <input name="password" type="password"><br><br>
-      Email: <input name="email"><br><br>
+      <label>Username <input name="username"></label>
+      <label>Password <input name="password" type="password"></label>
+      <label>Email <input name="email"></label>
       <button>Register</button>
-    </form>""")
+    </form></div></div>""")
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -312,14 +314,15 @@ def profile():
         return redirect("/profile")
     orders = db().execute("SELECT id FROM orders WHERE owner=?", (u["username"],)).fetchall()
     return page("""
-    <h3>Your profile</h3>
-    <p>id={{u.id}} username={{u.username}} role={{u.role}} email={{u.email}}</p>
-    <form method="post">
+    <div class="page"><h3>Your profile</h3>
+    <p class="facts">id={{u.id}} username={{u.username}} role={{u.role}} email={{u.email}}</p>
+    <h4>Your email</h4>
+    <form class="row" method="post">
       <input type="hidden" name="csrf_token" value="{{u.csrf}}">
-      Email: <input name="email" value="{{u.email}}"> <button>Save</button>
+      <label>Email <input name="email" value="{{u.email}}"></label> <button>Save</button>
     </form>
     <h4>Your orders</h4>
-    <p>{% for o in orders %}<a href="/orders/{{o.id}}">Order {{o.id}}</a> (<a href="/api/orders/{{o.id}}">API</a>) {% else %}No orders yet.{% endfor %}</p>
+    <ul class="orders">{% for o in orders %}<li><a href="/orders/{{o.id}}">Order {{o.id}}</a> <a class="btn quiet" href="/api/orders/{{o.id}}">API</a></li>{% else %}<li>No orders yet.</li>{% endfor %}</ul></div>
     """, u, orders=orders)
 
 
@@ -334,8 +337,9 @@ def order_html(oid):
     login_required(u)
     o = own_order(u, oid)
     if not o:
-        return page("<p>Not found</p>", u), 404
-    return page("<h3>Order {{o.id}}</h3><p>owner={{o.owner}} item={{o.item}} qty={{o.qty}} total={{o.total}}</p>", u, o=o)
+        return page("<div class='panel msg'><p>Not found</p></div>", u), 404
+    return page("<div class='page'><h3>Order {{o.id}}</h3><div class='order'>{{img}}<p class='facts'>owner={{o.owner}} item={{o.item}} qty={{o.qty}} total={{o.total}}</p></div></div>",
+                u, o=o, img=Markup(photo(o["item"])))
 
 
 @app.route("/api/orders/<int:oid>")
@@ -357,9 +361,9 @@ def admin_users():
     if u["role"] != "admin":
         abort(403)
     rows = db().execute("SELECT id,username,role,email FROM users").fetchall()
-    return page("""<h3>Admin: all users</h3><table border=1><tr><th>id<th>user<th>role<th>email</tr>
+    return page("""<div class='page'><h3>Admin: all users</h3><div class='tablebox'><table><tr><th>id<th>user<th>role<th>email</tr>
     {% for r in rows %}<tr><td>{{r.id}}<td>{{r.username}}<td>{{r.role}}<td>{{r.email}}</tr>{% endfor %}
-    </table>""", u, rows=rows)
+    </table></div></div>""", u, rows=rows)
 
 
 # FIX V7: artikull nga katalogu, sasi e plote 1..10, cmimi nga serveri
@@ -374,14 +378,14 @@ def cart():
     except ValueError:
         qty = 0
     if item not in CATALOG or not (1 <= qty <= MAX_QTY):
-        return page("<p>Invalid item or quantity (1-{{m}}).</p>", u, m=MAX_QTY), 400
+        return page("<div class='panel msg'><p>Invalid item or quantity (1-{{m}}).</p></div>", u, m=MAX_QTY), 400
     price = CATALOG[item]          # cdo "price" i derguar nga klienti injorohet
     total = qty * price
     cur = db().execute("INSERT INTO orders(owner,item,qty,price,total) VALUES(?,?,?,?,?)",
                        (u["username"], item, qty, price, total))
     db().commit()
-    return page("<p>Order placed: {{i}} x{{q}} = <b>{{t}}</b></p><p>Order id: {{oid}}</p>",
-                u, i=item, q=qty, t=total, oid=cur.lastrowid)
+    return page("<div class='panel msg'>{{img}}<p>Order placed: {{i}} x{{q}} = <b>{{t}}</b></p><p>Order id: {{oid}}</p></div>",
+                u, img=Markup(photo(item)), i=item, q=qty, t=total, oid=cur.lastrowid)
 
 
 # FIX V8: kerkon kycje + CSRF, kontrollon pronarin e porosise dhe
@@ -416,7 +420,7 @@ def coupon():
 def search():
     u = current_user()
     q = request.args.get("q", "")
-    return page("<h3>Search results for: {{q}}</h3><p>No products found.</p>", u, q=q)
+    return page("<div class='page'><h3>Search results for: {{q}}</h3><p>No products found.</p></div>", u, q=q)
 
 
 # FIX V11: vetem perdorues te kycur, lista e lejuar e prapashtesave,
@@ -429,18 +433,18 @@ def upload():
         check_csrf(u)
         f = request.files.get("file")
         if not f or not f.filename:
-            return page("<p>No file.</p>", u), 400
+            return page("<div class='panel msg'><p>No file.</p></div>", u), 400
         ext = os.path.splitext(f.filename)[1].lower()
         head = f.stream.read(8)
         f.stream.seek(0)
         if ext not in ALLOWED_UPLOADS or not any(head.startswith(m) for m in ALLOWED_UPLOADS[ext]):
-            return page("<p>File type not allowed (png, jpg, pdf only).</p>", u), 400
+            return page("<div class='panel msg'><p>File type not allowed (png, jpg, pdf only).</p></div>", u), 400
         name = uuid.uuid4().hex + ext
         f.save(os.path.join(UPLOAD_DIR, name))
-        return page("<p>Uploaded as <a href='/uploads/{{n}}'>{{n}}</a></p>", u, n=name)
-    return page("""<form method="post" enctype="multipart/form-data">
+        return page("<div class='panel msg'><p>Uploaded as <a href='/uploads/{{n}}'>{{n}}</a></p></div>", u, n=name)
+    return page("""<div class="page"><h3>Upload a file</h3><form class="drop" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{u.csrf}}">
-      <input type="file" name="file" accept=".png,.jpg,.jpeg,.pdf"><button>Upload</button></form>""", u)
+      <input type="file" name="file" accept=".png,.jpg,.jpeg,.pdf"><button>Upload</button></form></div>""", u)
 
 
 @app.route("/uploads/<name>")
